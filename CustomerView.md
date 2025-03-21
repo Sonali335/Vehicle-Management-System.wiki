@@ -1,4 +1,4 @@
-### Work Flow
+## Work Flow
 * Customer ID Input: The process begins by asking for a customer ID.
    * If Customer Exists:
    * Shows existing vehicles.
@@ -9,7 +9,7 @@
   * Registers the customer and vehicle.
   * After registration, the customer selects a service.
 
--- Procedure to check if customer exists
+### Procedure to check if customer exists
 ```
 CREATE OR REPLACE FUNCTION check_customer_exists(p_cust_id IN NUMBER) RETURN BOOLEAN IS
     v_count NUMBER;
@@ -24,7 +24,7 @@ END;
 /
 ```
 
--- Procedure to add a new customer
+### Procedure to add a new customer
 ```
 CREATE OR REPLACE PROCEDURE add_new_customer(p_name IN VARCHAR2, p_phone IN VARCHAR2) IS
     v_cust_id NUMBER;
@@ -40,7 +40,7 @@ END;
 /
 ```
 
--- Procedure to add a new vehicle for a customer
+### Procedure to add a new vehicle for a customer
 ```
 CREATE OR REPLACE PROCEDURE add_new_vehicle(p_cust_id IN NUMBER, p_company IN VARCHAR2, p_plate_no IN VARCHAR2, p_model IN VARCHAR2) IS
 BEGIN
@@ -52,7 +52,7 @@ END;
 /
 ```
 
--- Procedure to show existing vehicles for a customer
+### Procedure to show existing vehicles for a customer
 ```
 CREATE OR REPLACE PROCEDURE show_existing_vehicles(p_cust_id IN NUMBER) IS
 BEGIN
@@ -63,7 +63,7 @@ END;
 /
 ```
 
--- Procedure to select a service for a vehicle
+### Procedure to select a service for a vehicle
 ```
 CREATE OR REPLACE PROCEDURE select_service(p_vehicle_id IN NUMBER) IS
     v_service_choice NUMBER;
@@ -107,7 +107,7 @@ END;
 /
 ```
 
--- Main procedure to handle customer, vehicle, and service logic(checks if the customer exists, adds customer and vehicle if necessary, and handles service selection)
+### Main procedure to handle customer, vehicle, and service logic(checks if the customer exists, adds customer and vehicle if necessary, and handles service selection)
 ```
 CREATE OR REPLACE PROCEDURE handle_customer_service IS
     v_cust_id NUMBER;
