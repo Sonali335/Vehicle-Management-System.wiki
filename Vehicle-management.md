@@ -1,81 +1,82 @@
-Vehicle Management Backend Documentation
+## Overview
 This document provides an overview and details of the procedures, functions, and triggers used to manage vehicles within a vehicle maintenance and management system.
 
-1. Add Vehicle
-Procedure Name: add_vehicle
+### Add Vehicle
 
-Purpose: Adds a new vehicle to the system for a specific customer.
+  **Procedure Name:** add_vehicle
 
-Parameters:
-p_customer_id (NUMBER): The ID of the customer.
+  **Purpose:** Adds a new vehicle to the system for a specific customer.
 
-p_make (VARCHAR2): The make of the vehicle.
+**Parameters:**
+* p_customer_id (NUMBER): The ID of the customer.
 
-p_model (VARCHAR2): The model of the vehicle.
+* p_make (VARCHAR2): The make of the vehicle.
 
-p_year (NUMBER): The year of the vehicle.
+* p_model (VARCHAR2): The model of the vehicle.
 
-p_vin_number (VARCHAR2): The Vehicle Identification Number (VIN).
+* p_year (NUMBER): The year of the vehicle.
 
-p_license_plate (VARCHAR2): The license plate of the vehicle.
+* p_vin_number (VARCHAR2): The Vehicle Identification Number (VIN).
 
-Steps:
-Validate Customer: Ensure the customer exists in the customer table by checking the customer_id.
+* p_license_plate (VARCHAR2): The license plate of the vehicle.
 
-Generate Vehicle ID: Use a sequence (vehicle_seq) to generate a new vehicle ID.
+**Steps:**
 
-Insert Vehicle: Insert the vehicle details into the vehicle table.
+1. Validate Customer: Ensure the customer exists in the customer table by checking the customer_id.
 
-Commit: Commit the transaction.
+1. Generate Vehicle ID: Use a sequence (vehicle_seq) to generate a new vehicle ID.
 
-Audit Logging: (handled by triggers) Track the action in the audit_log.
+1. Insert Vehicle: Insert the vehicle details into the vehicle table.
+
+1. Commit: Commit the transaction.
+
+1. Audit Logging: (handled by triggers) Track the action in the audit_log.
 
 Test Example:
-sql
-Copy
-Edit
+```
 SET SERVEROUTPUT ON;
 BEGIN
     add_vehicle(2, 'Toyota', 'Corolla', 2025, 'VIN12345', 'PB31');
 END;
 /
-Trigger for Unique License Plate Per Customer:
-Ensures that a customer cannot have multiple vehicles with the same license plate.
+```
+**Trigger for Unique License Plate Per Customer:**
 
-Trigger Name: trg_unique_plate_per_customer
+* Ensures that a customer cannot have multiple vehicles with the same license plate.
 
-Fires: Before INSERT or UPDATE on the vehicle table.
+* Trigger Name: trg_unique_plate_per_customer
 
-Action: Raises an error if a duplicate license plate exists for the same customer.
+* Fires: Before INSERT or UPDATE on the vehicle table.
+
+* Action: Raises an error if a duplicate license plate exists for the same customer.
 
 Test Example:
-sql
-Copy
-Edit
+```
 BEGIN
     add_vehicle(1, 'Honda', 'Civic', 2021, 'VIN67890', 'ABC123');
 END;
 /
-2. Prevent Vehicle Deletion with Appointments
-Trigger Name: trg_prevent_vehicle_delete_with_appointments
+```
+**Prevent Vehicle Deletion with Appointments**
 
-Fires: Before DELETE on the vehicle table.
+* Trigger Name: trg_prevent_vehicle_delete_with_appointments
 
-Action: Prevents the deletion of a vehicle if there are any associated appointments.
+* Fires: Before DELETE on the vehicle table.
 
-3. Get Vehicles by Customer ID
-Function Name: get_vehicles_by_customer
+* Action: Prevents the deletion of a vehicle if there are any associated appointments.
 
-Purpose: Retrieves all vehicles associated with a specific customer.
+### Get Vehicles by Customer ID
 
-Parameters:
-p_customer_id (NUMBER): The customer’s ID.
+**Function Name:** get_vehicles_by_customer
 
-Return Type: SYS_REFCURSOR (A cursor containing the vehicle records).
+**Purpose:** Retrieves all vehicles associated with a specific customer.
+
+**Parameters:** p_customer_id (NUMBER): The customer’s ID.
+
+**Return Type:** SYS_REFCURSOR (A cursor containing the vehicle records).
+
 Test Example:
-sql
-Copy
-Edit
+```
 SET SERVEROUTPUT ON;
 DECLARE
     v_cursor SYS_REFCURSOR;
@@ -111,19 +112,19 @@ BEGIN
     CLOSE v_cursor;
 END;
 /
-4. Get Service History for a Vehicle
-Function Name: get_service_history
+```
+### Get Service History for a Vehicle
 
-Purpose: Retrieves the service history for a given vehicle.
+**Function Name:** get_service_history
 
-Parameters:
-p_vehicle_id (NUMBER): The ID of the vehicle.
+**Purpose:** Retrieves the service history for a given vehicle.
 
-Return Type: SYS_REFCURSOR (A cursor containing the service records for the vehicle).
+**Parameters:** p_vehicle_id (NUMBER): The ID of the vehicle.
+
+**Return Type:** SYS_REFCURSOR (A cursor containing the service records for the vehicle).
+
 Test Example:
-sql
-Copy
-Edit
+```
 SET SERVEROUTPUT ON;
 DECLARE
     v_cursor SYS_REFCURSOR;
@@ -145,45 +146,46 @@ BEGIN
     CLOSE v_cursor;
 END;
 /
-5. Complete Service
-Procedure Name: complete_service
+```
+### Complete Service
+**Procedure Name:** complete_service
 
-Purpose: Marks a service as completed for a given appointment.
+**Purpose:** Marks a service as completed for a given appointment.
 
-Parameters:
-p_appointment_id (NUMBER): The ID of the appointment.
+**Parameters:** p_appointment_id (NUMBER): The ID of the appointment.
 
-Steps:
-Fetch details (vehicle_id, service_id, worker_id) from the appointment.
+**Steps:**
+1. Fetch details (vehicle_id, service_id, worker_id) from the appointment.
 
-Insert a record into service_record with status 'Completed'.
+1. Insert a record into service_record with status 'Completed'.
 
-Update the appointment status to 'Completed'.
+1. Update the appointment status to 'Completed'.
 
-6. Delete Vehicle (Only if No Service Records)
-Procedure Name: delete_vehicle
+### Delete Vehicle (Only if No Service Records)
 
-Purpose: Deletes a vehicle from the system if there are no service records associated with it.
+**Procedure Name: **delete_vehicle
 
-Parameters:
-p_vehicle_id (NUMBER): The ID of the vehicle.
+**Purpose: **Deletes a vehicle from the system if there are no service records associated with it.
 
-Steps:
-Check if there are any service records associated with the vehicle.
+**Parameters:** p_vehicle_id (NUMBER): The ID of the vehicle.
 
-If no service records exist, delete the vehicle.
+**Steps:**
+1. Check if there are any service records associated with the vehicle.
 
-If service records exist, raise an error.
+1. If no service records exist, delete the vehicle.
 
-Error Handling:
-Customer Validation: If the provided customer_id doesn't exist, an error message is shown.
+1. If service records exist, raise an error.
 
-License Plate Uniqueness: A check is in place to prevent duplicate license plates for the same customer.
+### Error Handling:
 
-Vehicle Deletion with Appointments: A trigger prevents deletion of vehicles that have associated appointments.
+* Customer Validation: If the provided customer_id doesn't exist, an error message is shown.
 
-Audit Logs:
+* License Plate Uniqueness: A check is in place to prevent duplicate license plates for the same customer.
+
+* Vehicle Deletion with Appointments: A trigger prevents deletion of vehicles that have associated appointments.
+
+### Audit Logs:
 The system tracks changes to the vehicle table (inserts, updates, deletes) and stores them in the audit_log table for security and tracking purposes.
 
-Conclusion:
+**Conclusion:**
 This system enables effective management of vehicle data, ensuring consistency and integrity, while also providing a robust mechanism for auditing changes and preventing erroneous actions (like deleting vehicles with associated appointments).
