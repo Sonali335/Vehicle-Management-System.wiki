@@ -1,83 +1,42 @@
-## Overview
-This module handles user registration, authentication, and automated appointment booking for a vehicle maintenance system. It is built using Oracle PL/SQL procedures and utilizes sequences for auto-generating unique IDs. The system supports three roles: Customer, Worker, and Admin, each with role-based login logic and functionality.
+1. register_new_user
+This procedure handles the registration of new users in the system. It dynamically inserts data into the appropriate table—customer, admin, or worker—based on the provided role_id.
 
-Customers can log in, select a service, and the system will automatically assign an available worker and schedule an appointment. The entire flow is tracked through an audit log for monitoring login attempts and actions.
+If the user is a Customer (role_id = 2), it stores their personal information and password into the customer table.
 
-### Sequences for Auto-Incremented IDs
-To ensure the uniqueness and consistency of primary keys across multiple tables, the system uses Oracle Sequences. Each entity—Customer, Worker, Admin, Vehicle, and Audit Log—has its own dedicated sequence. These sequences automatically generate incremented values every time a new record is inserted, eliminating the need for manual ID assignment and reducing the risk of duplication.
+If the user is an Admin (role_id = 1), it expects a username and stores the data in the admin table.
 
-```
--- Sequence for Customer IDs
-CREATE SEQUENCE customer_seq START WITH 1 INCREMENT BY 1;
+If the user is a Worker (role_id = 3), it expects a service_id and stores their details in the worker table.
 
--- Sequence for Worker IDs
-CREATE SEQUENCE worker_seq START WITH 1 INCREMENT BY 1;
+After successful registration, the procedure logs the action in the audit_log table for tracking purposes. The status of the action is set to 'Active', and the type of user (Admin, Customer, or Worker) is recorded using the user_type field.
 
--- Sequence for Admin IDs
-CREATE SEQUENCE admin_seq START WITH 1 INCREMENT BY 1;
+2. login_a_user
+This procedure manages user authentication across all roles—customers, admins, and workers.
 
--- Sequence for Audit_log_id
-CREATE SEQUENCE audit_log_seq START WITH 1 INCREMENT BY 1;
+It first checks if the email and hashed password match an entry in the customer table. If successful, it logs the login event in audit_log and exits.
 
--- Sequence for vehicle id
-CREATE SEQUENCE vehicle_seq START WITH 1 INCREMENT BY 1;
-```
-* customer_seq – Generates unique customer_id values.
+If not found, it attempts the same validation for the admin table, and then the worker table.
 
-* worker_seq – Generates unique worker_id values.
+If none of these checks return a match, it logs a failed login attempt with the provided email and sets the status to 'Failed'.
 
-* admin_seq – Generates unique admin_id values.
+This layered checking ensures that each role is independently validated, and all login activity—successful or failed—is recorded in the audit trail for monitoring and security.
 
-* audit_log_seq – Used to generate log_id entries for the audit trail.
+3. update_user_info
+This procedure allows the updating of user information depending on their role.
 
-* vehicle_seq – Automatically assigns vehicle_id for newly registered vehicles.
+For a Customer, it updates their name, email, phone number, and address in the customer table.
 
-This approach simplifies record management and supports scalability in a multi-user environment.
+For an Admin, it updates the username (as a combination of first and last name), email, and phone.
 
-### Registration Procedure (register_user)
-This procedure allows dynamic user registration for Customer or Worker roles.
+For a Worker, it updates the name, email, and phone fields.
 
-Key Steps:
-1. Role Identification: Fetch the corresponding role_id from the user_role table using the provided role name.
+Each update is logged in the audit_log with an action type of 'Update', showing who was updated and including their email. The update is committed once complete.
 
-1. User Insertion:
+4. delete_user_account
+This procedure is used to permanently delete a user account from the system.
 
-    * For Customers, a new row is inserted into the customer table using customer_seq.
+Based on the p_user_type, it deletes the corresponding record from customer, admin, or worker.
 
-    * For Workers, a new row is inserted into the worker table using worker_seq.
+The action is then logged in audit_log, stating which user ID was removed and from which category. This ensures a traceable audit trail even after deletion.
 
-1. The system commits the transaction and outputs the generated ID.
+Like the other procedures, it uses a generic structure to handle multiple user types and maintains data integrity through consistent logging.
 
-    * Login & Appointment Booking (user_login_and_select_service)
-
-This unified procedure handles login logic for all roles and performs appointment creation for customers.
-
-### Role-Based Flow:
-1. Customer:
-
-    * Verifies email or ID and password.
-
-    * Validates the selected service_id.
-
-    * Retrieves the customer’s vehicle from the vehicle table.
-
-    * Finds an available worker for that service.
-
-    * Creates an appointment record using the next appointment_id.
-
-    * Displays the appointment and assigned worker ID.
-
-1. Worker:
-
-    * Authenticates using email or worker ID and password.
-
-    * Displays a success/failure message.
-
-1. Admin:
-
-    * Validates against the admin table using username or email and password.
-
-    * Displays admin login success or error message.
-
-**Additional:**
-Every login or action is recorded in the audit_log table with status, role, and action details.
