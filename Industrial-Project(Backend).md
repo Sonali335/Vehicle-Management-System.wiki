@@ -1,6 +1,6 @@
 ## TOPIC: Vehicle Maintenance & Service Management System
 ## TEAM: 3- Tech Innovators 
-## Members:
+### Members:
 * Nidhi Sharma - n01713339
 * Kiranjit Kaur - n01702773
 * Sonali - n01689474
