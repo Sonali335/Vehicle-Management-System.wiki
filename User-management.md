@@ -1,42 +1,89 @@
-1. register_new_user
-This procedure handles the registration of new users in the system. It dynamically inserts data into the appropriate table—customer, admin, or worker—based on the provided role_id.
+### Overview
+This module handles user registration, login, deletion, and update functionalities for Customers, Workers, and the Admin. The system uses sequences for generating unique user IDs and logs each action in the audit_log table for traceability.
 
-If the user is a Customer (role_id = 2), it stores their personal information and password into the customer table.
+### Basic Workflow
+1. **User Registration**
+   * New users (Customer, Admin, Worker) are added using the register_new_user procedure.
 
-If the user is an Admin (role_id = 1), it expects a username and stores the data in the admin table.
+   * The procedure inserts data into the appropriate table and assigns a unique ID using sequences.
 
-If the user is a Worker (role_id = 3), it expects a service_id and stores their details in the worker table.
+   * All actions are logged in the audit_log table for auditing purposes.
 
-After successful registration, the procedure logs the action in the audit_log table for tracking purposes. The status of the action is set to 'Active', and the type of user (Admin, Customer, or Worker) is recorded using the user_type field.
+1. **User Login**
+   * The login_a_user procedure is used for user authentication.
 
-2. login_a_user
-This procedure manages user authentication across all roles—customers, admins, and workers.
+   * The procedure checks the credentials against the respective tables (Customers, Admins, Workers).
 
-It first checks if the email and hashed password match an entry in the customer table. If successful, it logs the login event in audit_log and exits.
+   * If the login is successful, a record is inserted into the audit_log table with the status "Success".
 
-If not found, it attempts the same validation for the admin table, and then the worker table.
+   * If the login fails, the attempt is logged as "Failed".
 
-If none of these checks return a match, it logs a failed login attempt with the provided email and sets the status to 'Failed'.
+1. **User Deletion**
+   * The delete_user_account procedure allows Admin to delete any user (Customer, Admin, Worker).
 
-This layered checking ensures that each role is independently validated, and all login activity—successful or failed—is recorded in the audit trail for monitoring and security.
+   * It deletes the corresponding record from the relevant table and logs the action into the audit_log table.
 
-3. update_user_info
-This procedure allows the updating of user information depending on their role.
+1. **User Update**
+   * The update_user_info procedure is used to update user details such as name, email, phone number, and address.
 
-For a Customer, it updates their name, email, phone number, and address in the customer table.
+   * The procedure handles each user type (Customer, Admin, Worker) and logs the updates in the audit_log table.
 
-For an Admin, it updates the username (as a combination of first and last name), email, and phone.
+### Sequences Used
+To ensure unique identifiers for users, the following sequences are used:
+```
+-- Sequence for Customer IDs
+CREATE SEQUENCE customer_seq START WITH 1 INCREMENT BY 1;
 
-For a Worker, it updates the name, email, and phone fields.
+-- Sequence for Worker IDs
+CREATE SEQUENCE worker_seq START WITH 1 INCREMENT BY 1;
 
-Each update is logged in the audit_log with an action type of 'Update', showing who was updated and including their email. The update is committed once complete.
+-- Sequence for Admin IDs
+CREATE SEQUENCE admin_seq START WITH 1 INCREMENT BY 1;
 
-4. delete_user_account
-This procedure is used to permanently delete a user account from the system.
+-- Sequence for Audit_log_id
+CREATE SEQUENCE audit_log_seq START WITH 1 INCREMENT BY 1;
 
-Based on the p_user_type, it deletes the corresponding record from customer, admin, or worker.
+-- Sequence for vehicle id
+CREATE SEQUENCE vehicle_seq START WITH 1 INCREMENT BY 1;
+```
 
-The action is then logged in audit_log, stating which user ID was removed and from which category. This ensures a traceable audit trail even after deletion.
+* customer_seq: Automatically generates unique IDs for customers.
 
-Like the other procedures, it uses a generic structure to handle multiple user types and maintains data integrity through consistent logging.
+* worker_seq: Automatically generates unique IDs for workers.
+
+* admin_seq: Automatically generates unique IDs for admins.
+
+* vehicle_seq: Generates unique IDs for vehicles.
+
+* audit_log_seq: Generates unique IDs for audit logs.
+
+### Stored Procedures
+1. **register_new_user**
+This procedure registers new users and assigns them to the correct role (Customer, Admin, or Worker). It ensures that users are added with the correct attributes based on their role and logs the registration action into the audit_log table.
+
+1. **login_a_user**
+This procedure validates user credentials and logs the login attempt in the audit_log table. It checks the customer, admin, or worker table for matching credentials, and if successful, logs the login as "Success." A failed login attempt is also logged.
+
+1. **delete_user_account**
+This procedure deletes a user by ID and role. It removes the user from the corresponding table (Customer, Admin, or Worker) and logs the deletion in the audit_log table for audit purposes.
+
+1. **update_user_info**
+This procedure updates user information such as name, email, phone number, and address. It works for different user roles and logs the update action into the audit_log table.
+
+### Audit Logging
+Every important action, such as registration, login, update, and deletion, is logged in the audit_log table. The log includes:
+
+* log_id: A unique ID for the log entry.
+
+* action_type: The type of action (e.g., "Login", "Delete").
+
+* action_details: A detailed description of the action.
+
+* action_date: The date and time of the action.
+
+* status: The status of the action (e.g., "Success", "Failed").
+
+* user_type: The type of user involved in the action (Customer, Admin, Worker).
+
+* role_id: The role ID associated with the action.
 
